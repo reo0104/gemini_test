@@ -19,11 +19,11 @@ BUGGY_CODE = [
 META = AlgorithmMeta(
     id="recursion_factorial",
     emoji="🪆",
-    title="再帰関数（階乗）",
-    friendly_title="マトリョーシカお願いリレー（再帰）",
-    subtitle="「ちょっと小さい自分」に仕事をたのんで答えをもらう不思議なワザ",
+    title="再帰関数（さいきかんすう）",
+    friendly_title="自分自身を呼び出して答えを組み立てる仕組み",
+    subtitle="大きな問題を「1つ小さい自分」に任せて解くテクニック",
     difficulty="ちょいムズ",
-    category="繰り返しとリレー",
+    category="関数の自己呼び出し（階乗）",
     summary=(
         "「4×3×2×1」のような計算をするとき、大きな問題をそのまま解かず、"
         "「1つ小さい計算の結果が分かれば、それに自分を掛けるだけ！」と次々にバトンを渡す考え方（再帰）です。"

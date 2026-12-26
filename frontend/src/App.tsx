@@ -219,8 +219,9 @@ export default function App() {
                   {algo.difficulty}
                 </span>
               </div>
-              <div className="algo-tab-title">{algo.friendly_title}</div>
-              <div className="algo-tab-sub">{algo.subtitle}</div>
+              <div className="algo-tab-title">{algo.title}</div>
+              <div className="algo-tab-cat">{algo.category}</div>
+              <div className="algo-tab-sub">{algo.friendly_title}</div>
             </button>
           );
         })}
@@ -251,9 +252,15 @@ export default function App() {
           {/* Story & Analogy Hero Banner */}
           <section className="story-banner">
             <div className="story-main">
+              <div className="concept-identity">
+                <span className="concept-name">
+                  {currentMeta.emoji} {currentMeta.title}
+                </span>
+                <span className="concept-cat">{currentMeta.category}</span>
+              </div>
+              <div className="concept-lead">{currentMeta.friendly_title}</div>
               <div className="story-eyebrow">
-                <span>{currentMeta.emoji}</span>
-                <span>{currentMeta.analogy_title}</span>
+                <span>💡 {currentMeta.analogy_title}</span>
               </div>
               <p className="story-text">{currentMeta.analogy_text}</p>
             </div>
@@ -277,15 +284,13 @@ export default function App() {
             <div className="col-stack">
               <section className="card">
                 <div className="card-header">
-                  <div>
+                  <div className="card-header-meta">
                     <div className="card-header-title">
                       <span>{currentMeta.emoji}</span>
-                      {currentMeta.friendly_title}
-                      <span className="step-pill">
-                        {currentMeta.title}
-                      </span>
+                      <span>{currentMeta.title}</span>
+                      <span className="step-pill">{currentMeta.category}</span>
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 2 }}>
+                    <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 3 }}>
                       {currentMeta.summary}
                     </div>
                   </div>
@@ -304,7 +309,7 @@ export default function App() {
                         onClick={() => handleToggleBuggy(true)}
                       >
                         <FlaskConical size={14} />
-                        わざと失敗してみる実験
+                        失敗実験
                       </button>
                     </div>
                   )}

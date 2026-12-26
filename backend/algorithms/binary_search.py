@@ -32,11 +32,11 @@ BUGGY_CODE = [
 META = AlgorithmMeta(
     id="binary_search",
     emoji="🔍",
-    title="二分探索",
-    friendly_title="半分ずつ消すスピード数当て",
-    subtitle="1000個あってもたった10回で見つかる、めちゃ頭いい探し方！",
+    title="二分探索（にぶんたんさく）",
+    friendly_title="候補を半分ずつ消して探す「高速検索」アルゴリズム",
+    subtitle="1000個あっても最大10回で見つかる効率的な探し方",
     difficulty="ちょいムズ",
-    category="スピード探索",
+    category="高速検索（探索）",
     summary=(
         "小さい順に並んだ数字の中からお目当ての数を探すとき、端から1個ずつ調べるのではなく、"
         "毎回「ど真ん中」を見て半分ずつ一気に捨てていく超高速テクニックです。"

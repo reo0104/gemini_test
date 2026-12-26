@@ -30,11 +30,11 @@ BUGGY_CODE = [
 META = AlgorithmMeta(
     id="fizzbuzz",
     emoji="🚧",
-    title="FizzBuzz",
-    friendly_title="関所チェックの順番ゲーム",
-    subtitle="ルールを並べる順番が違うだけで、結果が変わっちゃうふしぎ",
+    title="FizzBuzz（フィズバズ）",
+    friendly_title="「条件分岐」を上から順にチェックする仕組み",
+    subtitle="if文を並べる順番が違うだけで結果が変わる基本ルール",
     difficulty="かんたん",
-    category="ルールの順番",
+    category="条件分岐（if / elif）",
     summary=(
         "1から順番に数字をチェックして、3の倍数なら「Fizz」、5の倍数なら「Buzz」、"
         "両方の倍数（15の倍数）なら特別な「FizzBuzz」と呼ぶ、世界中で有名な思考パズルです。"

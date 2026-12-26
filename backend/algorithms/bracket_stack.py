@@ -25,11 +25,11 @@ BUGGY_CODE = [
 META = AlgorithmMeta(
     id="bracket_stack",
     emoji="🍽️",
-    title="スタック（括弧チェック）",
-    friendly_title="お皿タワーでカッコ合わせ（スタック）",
-    subtitle="「最後に置いたものから取り出す」だけで、複雑な入れ子を一発判定！",
+    title="スタック（Stack）",
+    friendly_title="最後に積んだものから取り出す「記憶の入れ物」",
+    subtitle="後入れ先出し（LIFO）の性質を使った括弧の整合性チェック",
     difficulty="ちょいムズ",
-    category="データの積み方",
+    category="データ構造（スタック）",
     summary=(
         "「({[]})」のようなカッコの並びが正しく閉じているかを、"
         "カフェのお皿みたいに『上に積んで、上から取る』入れ物（スタック）だけで見抜く面白いアイデアです。"
