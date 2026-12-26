@@ -10,8 +10,9 @@ frontend/dist/
 *.tsbuildinfo
 *.local
 
-# OS / Editor
+# OS / Editor / Deploy
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+.vercel/
