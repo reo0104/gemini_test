@@ -7,11 +7,16 @@ export type AlgorithmId =
 
 export interface AlgorithmMeta {
   id: AlgorithmId;
+  emoji: string;
   title: string;
+  friendly_title: string;
   subtitle: string;
-  difficulty: '初級' | '中級';
+  difficulty: 'かんたん' | 'ちょいムズ';
   category: string;
   summary: string;
+  analogy_title: string;
+  analogy_text: string;
+  real_world_uses: string[];
   pitfall_title: string;
   pitfall_description: string;
   key_takeaways: string[];
@@ -28,6 +33,7 @@ export interface TraceStep {
   title: string;
   explanation: string;
   expression: string | null;
+  friendly_expr: string | null;
   expression_result: boolean | null;
   variables: Record<string, unknown>;
   changed_vars: string[];

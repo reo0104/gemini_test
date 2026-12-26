@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RefreshCw, Shuffle, SlidersHorizontal } from 'lucide-react';
+import { RefreshCw, Shuffle, Sparkles } from 'lucide-react';
 import type { AlgorithmId } from '../types';
 
 interface InputPanelProps {
@@ -58,8 +58,8 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
     <div className="card">
       <div className="card-header">
         <div className="card-header-title">
-          <SlidersHorizontal size={16} color="#4f46e5" />
-          入力データを変えて実験する
+          <Sparkles size={16} color="#4f46e5" />
+          数字やパターンを変えて遊んでみよう
         </div>
       </div>
       <div className="card-body">
@@ -67,7 +67,7 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
           <div>
             <div className="input-panel">
               <div className="field-group">
-                <label className="field-label">上限の数 n（1〜30）: {nVal}</label>
+                <label className="field-label">いくつまで数える？（5〜30）: いま {nVal} まで</label>
                 <input
                   type="range"
                   min={5}
@@ -86,13 +86,13 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
             </div>
             <div className="preset-row">
               <button className="preset-chip" onClick={() => onApply({ n: 15 })}>
-                基本 (n=15)
+                ちょうど15まで（おすすめ）
               </button>
               <button className="preset-chip" onClick={() => onApply({ n: 20 })}>
-                少し長め (n=20)
+                20まで見てみる
               </button>
               <button className="preset-chip" onClick={() => onApply({ n: 30 })}>
-                FizzBuzz 2回 (n=30)
+                30まで（FizzBuzzが2回！）
               </button>
             </div>
           </div>
@@ -102,7 +102,7 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
           <div>
             <div className="input-panel">
               <div className="field-group">
-                <label className="field-label">並べ替える配列（カンマ区切り・3〜9個）</label>
+                <label className="field-label">ならびかえる数字たち（カンマ区切り・3〜9個）</label>
                 <input
                   className="text-input mono"
                   value={arrayText}
@@ -111,25 +111,25 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
               </div>
               <button className="btn-secondary" onClick={handleRandomArray}>
                 <Shuffle size={14} />
-                ランダム
+                ランダム生成
               </button>
               <button
                 className="btn-primary-sm"
                 onClick={() => onApply({ array: parseArray(arrayText) })}
               >
                 <RefreshCw size={14} />
-                実行
+                ためす
               </button>
             </div>
             <div className="preset-row">
               <button className="preset-chip" onClick={() => onApply({ array: [5, 3, 8, 4, 2] })}>
-                定番 [5, 3, 8, 4, 2]
+                基本 [5, 3, 8, 4, 2]
               </button>
               <button className="preset-chip" onClick={() => onApply({ array: [9, 7, 5, 3, 1] })}>
-                最悪ケース（逆順）
+                ぜんぶ逆さま（一番たいへん！）
               </button>
               <button className="preset-chip" onClick={() => onApply({ array: [1, 2, 3, 5, 4] })}>
-                ほぼ整列済み
+                ほぼ並んでいる状態
               </button>
             </div>
           </div>
@@ -139,15 +139,15 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
           <div>
             <div className="input-panel">
               <div className="field-group" style={{ flex: 2 }}>
-                <label className="field-label">ソート済み配列（自動整列されます）</label>
+                <label className="field-label">並んでいるカード（自動で小さい順になります）</label>
                 <input
                   className="text-input mono"
                   value={arrayText}
                   onChange={(e) => setArrayText(e.target.value)}
                 />
               </div>
-              <div className="field-group" style={{ maxWidth: 110, minWidth: 90 }}>
-                <label className="field-label">探す値 target</label>
+              <div className="field-group" style={{ maxWidth: 120, minWidth: 96 }}>
+                <label className="field-label">探したい数字</label>
                 <input
                   className="text-input mono"
                   type="number"
@@ -155,7 +155,7 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
                   onChange={(e) => setTargetVal(e.target.value)}
                 />
               </div>
-              <button className="btn-secondary" onClick={handleRandomArray}>
+              <button className="btn-secondary" onClick={handleRandomArray} title="ランダムなカードを作る">
                 <Shuffle size={14} />
               </button>
               <button
@@ -165,7 +165,7 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
                 }
               >
                 <RefreshCw size={14} />
-                実行
+                探す
               </button>
             </div>
             <div className="preset-row">
@@ -175,7 +175,7 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
                   onApply({ array: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], target: 23 })
                 }
               >
-                見つかる (23)
+                「23」を探す（サクッと発見）
               </button>
               <button
                 className="preset-chip"
@@ -183,7 +183,7 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
                   onApply({ array: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], target: 91 })
                 }
               >
-                右端の91（バグ版で無限ループ！）
+                右はしの「91」（失敗実験でフリーズ！）
               </button>
               <button
                 className="preset-chip"
@@ -191,7 +191,7 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
                   onApply({ array: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], target: 40 })
                 }
               >
-                見つからない (40)
+                存在しない「40」を探す
               </button>
             </div>
           </div>
@@ -201,7 +201,7 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
           <div>
             <div className="input-panel">
               <div className="field-group">
-                <label className="field-label">計算する階乗 n!（1〜6）: {nVal}!</label>
+                <label className="field-label">何番さんからリレーを始める？（1〜6）: いま {nVal}番さん</label>
                 <input
                   type="range"
                   min={1}
@@ -218,7 +218,7 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
             <div className="preset-row">
               {[2, 3, 4, 5, 6].map((v) => (
                 <button key={v} className="preset-chip" onClick={() => onApply({ n: v })}>
-                  factorial({v})
+                  {v}番さんから（{v}!）
                 </button>
               ))}
             </div>
@@ -229,7 +229,7 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
           <div>
             <div className="input-panel">
               <div className="field-group">
-                <label className="field-label">括弧の文字列（ ( ) [ ] {'{ }'} ）</label>
+                <label className="field-label">ためしたいカッコの並び（ ( ) [ ] {'{ }'} ）</label>
                 <input
                   className="text-input mono"
                   value={exprVal}
@@ -241,21 +241,21 @@ export function InputPanel({ algorithmId, params, onApply }: InputPanelProps) {
                 onClick={() => onApply({ expression: exprVal })}
               >
                 <RefreshCw size={14} />
-                検証
+                判定する
               </button>
             </div>
             <div className="preset-row">
               <button className="preset-chip" onClick={() => onApply({ expression: '({[]})' })}>
-                正しい入れ子 ({'({[]})'})
+                きれいに閉じてる ({'({[]})'})
               </button>
               <button className="preset-chip" onClick={() => onApply({ expression: '([)]' })}>
-                交差バグ ([)]
+                ねじれて交差してる ([)]
               </button>
               <button className="preset-chip" onClick={() => onApply({ expression: '((())' })}>
-                閉じ忘れ ((())
+                閉じわすれ ((())
               </button>
               <button className="preset-chip" onClick={() => onApply({ expression: ')(' })}>
-                逆順 )(
+                向きがぎゃく )(
               </button>
             </div>
           </div>

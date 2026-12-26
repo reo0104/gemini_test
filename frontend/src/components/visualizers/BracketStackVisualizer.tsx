@@ -24,19 +24,19 @@ export function BracketStackVisualizer({ visual }: BracketStackVisualizerProps) 
       <div className="bracket-layout">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
-            <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#475569', marginBottom: 8 }}>
-              入力文字列（左から1文字ずつスキャン）
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: 8 }}>
+              チェックするカッコの列（左から1つずつ見ていきます）
             </div>
             <div className="char-tape">
               {chars.map((ch, idx) => {
                 const st = statuses[idx] ?? 'pending';
                 return (
                   <div key={idx} className={`char-box ${st}`}>
-                    <span className="mono" style={{ fontSize: '1.15rem', fontWeight: 800 }}>
+                    <span className="mono" style={{ fontSize: '1.2rem', fontWeight: 800 }}>
                       {ch}
                     </span>
-                    <span className="mono" style={{ fontSize: '0.65rem', opacity: 0.65 }}>
-                      {currentIndex === idx ? '▲' : idx}
+                    <span style={{ fontSize: '0.68rem', opacity: 0.7 }}>
+                      {currentIndex === idx ? '▲' : `${idx + 1}`}
                     </span>
                   </div>
                 );
@@ -56,11 +56,11 @@ export function BracketStackVisualizer({ visual }: BracketStackVisualizerProps) 
                 border: '1.5px solid #6ee7b7',
                 color: '#065f46',
                 fontWeight: 700,
-                fontSize: '0.86rem',
+                fontSize: '0.88rem',
               }}
             >
               <CheckCircle2 size={18} />
-              判定結果: True（正しい括弧の対応です！）
+              判定：⭕ OK！（すべてのカッコが正しく閉じています）
             </div>
           )}
 
@@ -76,41 +76,49 @@ export function BracketStackVisualizer({ visual }: BracketStackVisualizerProps) 
                 border: '1.5px solid #fb7185',
                 color: '#9f1239',
                 fontWeight: 700,
-                fontSize: '0.86rem',
+                fontSize: '0.88rem',
               }}
             >
-              {buggyMode ? <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} /> : <XCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />}
+              {buggyMode ? (
+                <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+              ) : (
+                <XCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+              )}
               <div>
-                <div>{buggyMode ? 'バグによる誤判定！' : '判定結果: False（正しくない括弧列）'}</div>
-                {errorReason && <div style={{ fontSize: '0.78rem', fontWeight: 500, marginTop: 2 }}>{errorReason}</div>}
+                <div>{buggyMode ? '失敗実験：だまされて誤判定！' : '判定：❌ NG（正しくないカッコ並び）'}</div>
+                {errorReason && (
+                  <div style={{ fontSize: '0.8rem', fontWeight: 500, marginTop: 2 }}>
+                    {errorReason}
+                  </div>
+                )}
               </div>
             </div>
           )}
 
           <div className="legend-row" style={{ justifyContent: 'flex-start' }}>
             <span className="legend-item">
-              <span className="legend-dot" style={{ background: '#0284c7' }} /> スタックに積んだ
+              <span className="legend-dot" style={{ background: '#0284c7' }} /> お皿タワーに積んだ
             </span>
             <span className="legend-item">
-              <span className="legend-dot" style={{ background: '#059669' }} /> ペア成立
+              <span className="legend-dot" style={{ background: '#059669' }} /> ペア成立で片付けた
             </span>
             <span className="legend-item">
-              <span className="legend-dot" style={{ background: '#e11d48' }} /> 不一致 / 未閉じ
+              <span className="legend-dot" style={{ background: '#e11d48' }} /> ねじれ / 閉じ忘れ
             </span>
           </div>
         </div>
 
         <div>
-          <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#475569', marginBottom: 8, textAlign: 'center' }}>
-            {buggyMode ? 'スタック未使用（個数のみ）' : 'スタック（上から出し入れ）'}
+          <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: 8, textAlign: 'center' }}>
+            {buggyMode ? 'お皿タワー未使用（数だけ）' : '🍽️ お皿タワー（上から出し入れ）'}
           </div>
           <div className="stack-bucket">
             {buggyMode ? (
-              <div style={{ fontSize: '0.78rem', color: '#9f1239', textAlign: 'center', padding: 12 }}>
-                バグ版はスタックを使わず<br />個数だけ比較しています
+              <div style={{ fontSize: '0.8rem', color: '#9f1239', textAlign: 'center', padding: 12 }}>
+                失敗パターンはタワーを使わず<br />個数だけを比べています
               </div>
             ) : stack.length === 0 ? (
-              <div style={{ fontSize: '0.8rem', color: '#94a3b8', padding: 16 }}>空（empty）</div>
+              <div style={{ fontSize: '0.82rem', color: '#94a3b8', padding: 16 }}>空っぽ！</div>
             ) : (
               stack.map((item, idx) => (
                 <div
@@ -119,7 +127,7 @@ export function BracketStackVisualizer({ visual }: BracketStackVisualizerProps) 
                 >
                   {item.char}
                   {idx === stack.length - 1 && (
-                    <span style={{ fontSize: '0.68rem', marginLeft: 8, opacity: 0.8 }}>← TOP</span>
+                    <span style={{ fontSize: '0.68rem', marginLeft: 8, opacity: 0.85 }}>← いちばん上</span>
                   )}
                 </div>
               ))

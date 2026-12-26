@@ -24,29 +24,39 @@ BUGGY_CODE = [
 
 META = AlgorithmMeta(
     id="bubble_sort",
+    emoji="🫧",
     title="バブルソート",
-    subtitle="二重ループと「値の入れ替え」の仕組み",
-    difficulty="初級",
-    category="ソートと二重ループ",
+    friendly_title="背の順ならびかえ（バブルソート）",
+    subtitle="となり同士を比べるだけの単純な動きで、ぜんぶキレイに整列！",
+    difficulty="かんたん",
+    category="ならびかえ（ソート）",
     summary=(
-        "隣り合う2つの要素を比べて、左の方が大きければ入れ替える操作を繰り返すことで、"
-        "大きい値が泡（バブル）のように右端へ浮かび上がって整列するアルゴリズムです。"
+        "バラバラに並んだ数字を「となり同士を比べて、左の方が大きければ入れ替える」というたった1つのルールだけで、"
+        "小さい順にキレイに並べ替える古典的な仕組みです。"
     ),
-    pitfall_title="なぜ二重ループで `n - 1 - i` まで？ ＆ 値の入れ替えの罠",
+    analogy_title="たとえるなら…「体育の授業で背の順に並ぶクラスメイト」",
+    analogy_text=(
+        "左から順番にとなりの人と背くらべをして、背が高い人が右へ1歩ずつ移動します。"
+        "1回通り過ぎるたびに一番背が高い人が右端に落ち着く様子が、水の泡（バブル）がぷかぷか浮かぶみたいなので「バブルソート」と呼ばれます。"
+    ),
+    real_world_uses=[
+        "ネット通販の「価格が安い順」「人気順」の並び替え",
+        "ゲームのスコアランキング集計",
+        "スマホの写真や連絡先の名前順整理",
+    ],
+    pitfall_title="なんで「席を入れ替える」だけでも失敗するの？",
     pitfall_description=(
-        "1つ目の罠は『i と j の役割』。外側の i が1周終わるたびに一番大きい数が右端に確定するので、"
-        "内側の j は確定済みを除く `n - 1 - i` まででOKです。"
-        "2つ目の罠は『値の交換』。`a = b; b = a` と書くと最初の a が上書きされて消えてしまいます。"
-        "Pythonでは `a, b = b, a`（または一時変数 `tmp`）を使って同時に交換します。"
+        "人間なら2つのコップの中身を直接入れ替えられず、空きコップを1つ用意しますよね。"
+        "コンピュータもメモを取らずに「左の箱に右の数字を入れる」とやると、もともと左にあった数字が消えてしまい、同じ数字が2つに増えてしまいます！"
     ),
     key_takeaways=[
-        "外側ループ `i` = 『何周目のスキャンか（右端に確定した個数）』",
-        "内側ループ `j` = 『隣同士 arr[j] と arr[j+1] を比較する位置』",
-        "値の入れ替えは直接上書きせず、タプル交換 `arr[j], arr[j+1] = arr[j+1], arr[j]` を使う",
+        "1周スキャンするごとに、いちばん大きい数字が右端（緑色）に確定していく",
+        "確定した右端はもう触らなくていいので、回を重ねるごとに見る範囲が狭くなる",
+        "「失敗実験」では、入れ替え方を間違うと元の数字が消えてしまう様子が見られます",
     ],
     code=CORRECT_CODE,
     buggy_code=BUGGY_CODE,
-    buggy_label="よくあるミス：一時変数なしで上書き交換してしまう版",
+    buggy_label="失敗実験：メモを取らずに上書きして数字が消えちゃうパターン",
     default_params={"array": [5, 3, 8, 4, 2]},
 )
 
@@ -77,7 +87,7 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
     corrupted_indices: set[int] = set()
     comparisons = 0
     swaps = 0
-    output: list[str] = [f"初期配列: {original_arr}"]
+    output: list[str] = [f"最初の並び: {original_arr}"]
 
     def push(
         line: int,
@@ -90,6 +100,7 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
         pass_index: int | None = None,
         inner_limit: int | None = None,
         expression: str | None = None,
+        friendly_expr: str | None = None,
         expression_result: bool | None = None,
     ) -> None:
         nonlocal prev_vars
@@ -103,6 +114,7 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
                 title=title,
                 explanation=explanation,
                 expression=expression,
+                friendly_expr=friendly_expr,
                 expression_result=expression_result,
                 variables=dict(variables),
                 changed_vars=changed,
@@ -126,9 +138,9 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
     push(
         line=2,
         phase="init",
-        title="配列の長さを取得",
-        explanation=f"要素数 n = {n} の配列を小さい順に並べ替えます。大きい数字を1周ごとに右端へ運んでいきます。",
-        variables={"n": n, "arr": str(arr)},
+        title="背の順ならびかえスタート！",
+        explanation=f"{n}本のブロックを、左から小さい順に並べ替えます。大きいブロックを1周ごとに右端へ運んでいく様子を眺めてみましょう！",
+        variables={"個数(n)": n, "いまの並び": str(arr)},
     )
 
     for i in range(n - 1):
@@ -136,12 +148,12 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
         push(
             line=3,
             phase="loop",
-            title=f"外側ループ i = {i}（第 {i + 1} 周目）",
+            title=f"第 {i + 1} ラウンド開始！",
             explanation=(
-                f"第 {i + 1} 周目のスキャンを始めます。右端の {i} 個はすでに確定しているので、"
-                f"今回はインデックス 0 〜 {limit} の範囲を比べます。"
+                f"左から順番にとなり同士を比べていきます。"
+                + (f"右端の {i} 本はもうゴール済みなので、残りの {limit + 1} 本だけチェックします。" if i > 0 else "まずは一番大きい数字を右端まで運びます！")
             ),
-            variables={"n": n, "i": i, "範囲(n-1-i)": limit, "arr": str(arr)},
+            variables={"ラウンド": f"第{i + 1}周", "見る範囲": f"左から {limit + 1} 本", "いまの並び": str(arr)},
             pass_index=i,
             inner_limit=limit,
         )
@@ -154,20 +166,18 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
             push(
                 line=5,
                 phase="check",
-                title=f"隣同士を比較: arr[{j}]({left_val}) と arr[{j + 1}]({right_val})",
+                title=f"背くらべ：「{left_val}」と「{right_val}」",
                 explanation=(
-                    f"左の {left_val} と右の {right_val} を比べます。"
-                    + (
-                        f"{left_val} > {right_val} は True！左の方が大きいので入れ替えます。"
-                        if need_swap
-                        else f"{left_val} > {right_val} は False。順番通りなので入れ替えず次へ進みます。"
-                    )
+                    f"左の「{left_val}」の方が大きいので、場所を入れ替えます！"
+                    if need_swap
+                    else f"右の「{right_val}」の方が大きい（または同じ）ので、そのままでOK！つぎのペアへ進みます。"
                 ),
-                variables={"n": n, "i": i, "j": j, "arr[j]": left_val, "arr[j+1]": right_val},
+                variables={"ラウンド": f"第{i + 1}周", "左の値": left_val, "右の値": right_val},
                 comparing=[j, j + 1],
                 pass_index=i,
                 inner_limit=limit,
                 expression=f"arr[{j}] ({left_val}) > arr[{j + 1}] ({right_val})",
+                friendly_expr=f"左({left_val})の方が右({right_val})より大きい？",
                 expression_result=need_swap,
             )
 
@@ -175,16 +185,13 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
                 swaps += 1
                 if not buggy_mode:
                     arr[j], arr[j + 1] = arr[j + 1], arr[j]
-                    output.append(f"交換: [{j}]↔[{j+1}] ({left_val} ↔ {right_val}) → {arr}")
+                    output.append(f"入れ替え: {left_val} ↔ {right_val} → {arr}")
                     push(
                         line=6,
                         phase="swap",
-                        title=f"{left_val} と {right_val} を入れ替え！",
-                        explanation=(
-                            f"Pythonの同時代入で arr[{j}] と arr[{j + 1}] を安全に入れ替えました。"
-                            f"大きい {left_val} が右へ1マス進みました。"
-                        ),
-                        variables={"n": n, "i": i, "j": j, "arr[j]": arr[j], "arr[j+1]": arr[j + 1]},
+                        title=f"🔄「{left_val}」と「{right_val}」を交代！",
+                        explanation=f"大きい「{left_val}」が右へ1歩すすみました。こうして少しずつ右端へ向かって浮かび上がっていきます！",
+                        variables={"ラウンド": f"第{i + 1}周", "左の値": arr[j], "右の値": arr[j + 1]},
                         swapping=[j, j + 1],
                         pass_index=i,
                         inner_limit=limit,
@@ -196,28 +203,27 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
                     push(
                         line=6,
                         phase="bug",
-                        title=f"罠！arr[{j}] の値 {lost_val} が上書きされて消失",
+                        title=f"😱 あっ！「{lost_val}」が上書きされて消えた！",
                         explanation=(
-                            f"`arr[{j}] = arr[{j + 1}]` を実行すると、もともと入っていた {lost_val} が保存されないまま消えてしまい、"
-                            f"両方とも {arr[j]} になってしまいます！"
+                            f"メモを取らずに左の場所へ「{arr[j]}」をそのまま入れたため、もともといた「{lost_val}」が消えてしまいました！"
                         ),
-                        variables={"n": n, "i": i, "j": j, "arr[j]": arr[j], "arr[j+1]": arr[j + 1], "消えた値": lost_val},
+                        variables={"左の値": arr[j], "右の値": arr[j + 1], "消えた数字": lost_val},
                         swapping=[j, j + 1],
                         pass_index=i,
                         inner_limit=limit,
                     )
                     arr[j + 1] = arr[j]
                     corrupted_indices.add(j + 1)
-                    output.append(f"バグ交換: {lost_val} が消えて [{j}]=[{j+1}]={arr[j]} → {arr}")
+                    output.append(f"失敗: {lost_val} が消えて両方 {arr[j]} に → {arr}")
                     push(
                         line=7,
                         phase="bug",
-                        title=f"同じ値 {arr[j]} をコピーしてしまった",
+                        title=f"💥 同じ数字「{arr[j]}」が2つになっちゃった",
                         explanation=(
-                            f"次の行 `arr[{j + 1}] = arr[{j}]` では、すでに書き換わった後の {arr[j]} を代入してしまうため、"
-                            f"{lost_val} は二度と戻ってきません！"
+                            f"右の場所にも左の数字をコピーしても、すでに中身は「{arr[j]}」に変わっています。"
+                            f"「{lost_val}」は二度と戻ってきません！"
                         ),
-                        variables={"n": n, "i": i, "j": j, "arr[j]": arr[j], "arr[j+1]": arr[j + 1]},
+                        variables={"左の値": arr[j], "右の値": arr[j + 1]},
                         swapping=[j, j + 1],
                         pass_index=i,
                         inner_limit=limit,
@@ -228,29 +234,29 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
         push(
             line=3,
             phase="update",
-            title=f"第 {i + 1} 周目完了！インデックス {confirmed_idx} が確定",
+            title=f"✅ 第 {i + 1} ラウンド終了！「{arr[confirmed_idx]}」が定位置にゴール",
             explanation=(
-                f"1周終わって、インデックス {confirmed_idx} の値（{arr[confirmed_idx]}）の位置が確定しました。"
-                "次の周からはここを比較しなくて済みます。"
+                f"いま残っている中で一番大きい「{arr[confirmed_idx]}」が右端に収まりました（緑色）。"
+                "次のラウンドではもう動かさなくて大丈夫です！"
             ),
-            variables={"n": n, "i": i, "確定位置": confirmed_idx, "arr": str(arr)},
+            variables={"ゴールした数": arr[confirmed_idx], "いまの並び": str(arr)},
             pass_index=i,
             inner_limit=limit,
         )
 
     sorted_indices.append(0)
-    output.append(f"結果: {arr}")
+    output.append(f"最終結果: {arr}")
     done_line = 8 if buggy_mode else 7
     push(
         line=done_line,
         phase="bug" if buggy_mode else "done",
-        title="ソート完了！" if not buggy_mode else "バグ完了：元の数字が消えてしまいました！",
+        title="🎉 キレイに背の順にならびました！" if not buggy_mode else "🧪 実験完了：元の数字が消えてしまいました！",
         explanation=(
-            f"すべての要素が昇順に並びました！比較回数 {comparisons} 回、交換回数 {swaps} 回でした。"
+            f"となり同士を比べるだけの単純な動きで、全部キレイに整列しました！（比べた回数 {comparisons} 回・入れ替え {swaps} 回）"
             if not buggy_mode
-            else f"元の配列 {original_arr} が {arr} になってしまいました。一時変数なしで上書きするとデータが壊れることがわかります。"
+            else f"もともと {original_arr} だったのに {arr} になってしまいました。コンピュータは「同時に交代」か「一時メモ」がないと中身が消えることがわかります。"
         ),
-        variables={"n": n, "比較回数": comparisons, "交換回数": swaps, "結果": str(arr)},
+        variables={"比べた回数": comparisons, "入れ替え回数": swaps, "結果": str(arr)},
     )
 
     stats = {

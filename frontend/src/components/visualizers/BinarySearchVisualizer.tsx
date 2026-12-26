@@ -2,9 +2,10 @@ import { AlertOctagon, CheckCircle2, Search, XCircle } from 'lucide-react';
 
 interface BinarySearchVisualizerProps {
   visual: Record<string, unknown>;
+  showCode?: boolean;
 }
 
-export function BinarySearchVisualizer({ visual }: BinarySearchVisualizerProps) {
+export function BinarySearchVisualizer({ visual, showCode = false }: BinarySearchVisualizerProps) {
   const array = (visual.array as number[]) ?? [];
   const target = Number(visual.target ?? 0);
   const left = visual.left as number | null;
@@ -24,8 +25,8 @@ export function BinarySearchVisualizer({ visual }: BinarySearchVisualizerProps) 
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
-            padding: '7px 14px',
-            borderRadius: 10,
+            padding: '8px 14px',
+            borderRadius: 12,
             background: '#eef2ff',
             border: '1.5px solid #c7d2fe',
             fontWeight: 800,
@@ -33,15 +34,15 @@ export function BinarySearchVisualizer({ visual }: BinarySearchVisualizerProps) 
           }}
         >
           <Search size={16} />
-          探している値 target = <span className="mono">{target}</span>
+          探している数字：<span className="mono">{target}</span>
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <span className="step-pill" style={{ background: '#fef3c7', color: '#92400e' }}>
-            二分探索の比較: {checks} 回
+            いまめくった回数: {checks} 回
           </span>
           <span className="step-pill">
-            端から探すと最大: {array.length} 回
+            1枚ずつ端から探すと最大: {array.length} 回
           </span>
         </div>
       </div>
@@ -63,14 +64,16 @@ export function BinarySearchVisualizer({ visual }: BinarySearchVisualizerProps) 
 
           return (
             <div key={idx} className={`bs-slot ${isElim ? 'eliminated' : ''}`}>
-              <div style={{ fontSize: '0.7rem', color: '#64748b' }} className="mono">
-                [{idx}]
-              </div>
+              {showCode && (
+                <div style={{ fontSize: '0.7rem', color: '#64748b' }} className="mono">
+                  [{idx}]
+                </div>
+              )}
               <div className={boxCls}>{val}</div>
-              <div className="bs-pointers mono">
-                {left === idx && <span className="ptr-tag left">L</span>}
-                {mid === idx && <span className="ptr-tag mid">M</span>}
-                {right === idx && <span className="ptr-tag right">R</span>}
+              <div className="bs-pointers">
+                {left === idx && <span className="ptr-tag left">{showCode ? 'L' : '左はし'}</span>}
+                {mid === idx && <span className="ptr-tag mid">{showCode ? 'M' : '真ん中'}</span>}
+                {right === idx && <span className="ptr-tag right">{showCode ? 'R' : '右はし'}</span>}
               </div>
             </div>
           );
@@ -90,11 +93,11 @@ export function BinarySearchVisualizer({ visual }: BinarySearchVisualizerProps) 
             border: '1.5px solid #6ee7b7',
             color: '#065f46',
             fontWeight: 700,
-            fontSize: '0.88rem',
+            fontSize: '0.9rem',
           }}
         >
           <CheckCircle2 size={18} />
-          インデックス {foundIndex} で {target} を発見しました！（比較 {checks} 回）
+          大当たり！たった {checks} 回めくっただけで「{target}」を発見しました！
         </div>
       )}
 
@@ -115,7 +118,7 @@ export function BinarySearchVisualizer({ visual }: BinarySearchVisualizerProps) 
           }}
         >
           <XCircle size={18} />
-          探索範囲が空（left &gt; right）になったため、{target} は存在しません（-1）
+          候補がゼロになったので、「{target}」はこの中には存在しません！
         </div>
       )}
 
@@ -136,22 +139,22 @@ export function BinarySearchVisualizer({ visual }: BinarySearchVisualizerProps) 
           }}
         >
           <AlertOctagon size={18} />
-          無限ループ発生！ left = mid のまま範囲が縮まらず、永遠に終了しません
+          無限ループでフリーズ！同じ範囲を永遠にぐるぐる回ってしまいました
         </div>
       )}
 
       <div className="legend-row">
         <span className="legend-item">
-          <span className="ptr-tag left">L</span> left（左端）
+          <span className="ptr-tag left">左はし</span> 候補の左端
         </span>
         <span className="legend-item">
-          <span className="ptr-tag mid">M</span> mid（中央）
+          <span className="ptr-tag mid">真ん中</span> いまめくったカード
         </span>
         <span className="legend-item">
-          <span className="ptr-tag right">R</span> right（右端）
+          <span className="ptr-tag right">右はし</span> 候補の右端
         </span>
         <span className="legend-item" style={{ opacity: 0.55 }}>
-          半透明 = 候補から切り捨て済み
+          うすいカード = もう探さなくていい半分！
         </span>
       </div>
     </div>

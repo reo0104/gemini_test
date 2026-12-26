@@ -4,11 +4,16 @@ from pydantic import BaseModel, Field
 
 class AlgorithmMeta(BaseModel):
     id: str
+    emoji: str
     title: str
+    friendly_title: str
     subtitle: str
-    difficulty: Literal["初級", "中級"]
+    difficulty: Literal["かんたん", "ちょいムズ"]
     category: str
     summary: str
+    analogy_title: str
+    analogy_text: str
+    real_world_uses: list[str]
     pitfall_title: str
     pitfall_description: str
     key_takeaways: list[str]
@@ -25,6 +30,7 @@ class TraceStep(BaseModel):
     title: str
     explanation: str
     expression: Optional[str] = None
+    friendly_expr: Optional[str] = None
     expression_result: Optional[bool] = None
     variables: dict[str, Any] = Field(default_factory=dict)
     changed_vars: list[str] = Field(default_factory=list)

@@ -18,29 +18,39 @@ BUGGY_CODE = [
 
 META = AlgorithmMeta(
     id="recursion_factorial",
+    emoji="🪆",
     title="再帰関数（階乗）",
-    subtitle="コールスタックが積まれて戻る動きを可視化",
-    difficulty="中級",
-    category="再帰とコールスタック",
+    friendly_title="マトリョーシカお願いリレー（再帰）",
+    subtitle="「ちょっと小さい自分」に仕事をたのんで答えをもらう不思議なワザ",
+    difficulty="ちょいムズ",
+    category="繰り返しとリレー",
     summary=(
-        "関数の中から自分自身を呼び出す『再帰』で階乗 n!（例: 4! = 4×3×2×1 = 24）を計算します。"
-        "呼び出しが箱のように積み上がり（往路）、終了条件で折り返して結果が戻る（復路）様子を見られます。"
+        "「4×3×2×1」のような計算をするとき、大きな問題をそのまま解かず、"
+        "「1つ小さい計算の結果が分かれば、それに自分を掛けるだけ！」と次々にバトンを渡す考え方（再帰）です。"
     ),
-    pitfall_title="関数が自分を呼ぶと、さっきの変数 n はどうなるの？",
+    analogy_title="たとえるなら…「マトリョーシカのお願いリレー」",
+    analogy_text=(
+        "4番さんが「3番さん、あなたの答えを教えて！」とお願いし、3番さんは2番さんへ…と積み上がっていきます。"
+        "一番小さい1番さんが「ぼくは1だよ！」と返事をすると、そこから一気に掛け算しながら答えが戻ってくるんです！"
+    ),
+    real_world_uses=[
+        "パソコンの「フォルダの中のフォルダ…」を全部たどるファイル検索",
+        "迷路のゴール探しや、将棋・チェスAIの先読み",
+        "木の枝や雪の結晶みたいなフラクタル図形の描画",
+    ],
+    pitfall_title="「ストップの合図」を忘れるとパソコンはどうなるの？",
     pitfall_description=(
-        "再帰で一番混乱するのは『n の値が上書きされないの？』という疑問です。"
-        "実は関数を呼ぶたびにコンピュータのメモリ（コールスタック）に新しい専用の箱が作られ、"
-        "前の箱は『答えが返ってくるまで待機』します。また終了条件（ベースケース）を忘れると"
-        "箱が永遠に積み上がり、RecursionError（スタックオーバーフロー）でクラッシュします。"
+        "1番さんのところで「ここで終わり！」と止めるルールを書き忘れると、"
+        "0番さん、-1番さん、-2番さん…と永遠にお願いが積み上がり、パソコンの記憶スペース（メモリ）がパンクしてしまいます。"
     ),
     key_takeaways=[
-        "呼び出しごとに『別の箱（スタックフレーム）』が作られるので、それぞれの n は独立して保たれる",
-        "行き（呼び出し）で問題を小さく分解し、帰り（return）で答えを組み立てる",
-        "必ず止まるための終了条件（ベースケース: `if n <= 1: return 1`）が必須",
+        "「行き」で小さな仕事に分解して積み上げ、「帰り」で答えを組み立てていく",
+        "お願いした人たちは、返事が来るまでじっと待機している（消えない！）",
+        "「失敗実験」では、ストップの合図を忘れるとタワーが限界突破してパンクする様子が見られます",
     ],
     code=CORRECT_CODE,
     buggy_code=BUGGY_CODE,
-    buggy_label="よくあるミス：終了条件を忘れてスタックオーバーフローする版",
+    buggy_label="失敗実験：ストップの合図を忘れてパンクするパターン",
     default_params={"n": 4},
 )
 
@@ -61,7 +71,7 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
     steps: list[TraceStep] = []
     prev_vars: dict[str, Any] = {}
     stack: list[dict[str, Any]] = []
-    output: list[str] = [f"factorial({n}) を計算開始"]
+    output: list[str] = [f"{n}!（{n}から1まで全部かける）を計算スタート"]
     max_depth = 0
     frame_counter = 0
 
@@ -74,6 +84,7 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
         direction: str,
         final_result: int | None = None,
         expression: str | None = None,
+        friendly_expr: str | None = None,
         expression_result: bool | None = None,
     ) -> None:
         nonlocal prev_vars
@@ -87,6 +98,7 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
                 title=title,
                 explanation=explanation,
                 expression=expression,
+                friendly_expr=friendly_expr,
                 expression_result=expression_result,
                 variables=dict(variables),
                 changed_vars=changed,
@@ -109,7 +121,7 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
             fid = frame_counter
             frame = {
                 "id": fid,
-                "func": f"factorial({curr})",
+                "func": f"{curr}番さん（factorial({curr})）",
                 "n": curr,
                 "status": "active",
                 "waiting_expr": None,
@@ -121,9 +133,9 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
             push(
                 line=1,
                 phase="push",
-                title=f"新しい箱 factorial({curr}) を積む",
-                explanation=f"コールスタックの深さ {len(stack)} に factorial({curr}) の専用メモリ領域（箱）が作られました。",
-                variables={"現在のn": curr, "スタック深さ": len(stack)},
+                title=f"🪆 {curr}番さんが登場！（タワー {len(stack)} 段目）",
+                explanation=f"「{curr}!」の答えを求める担当として、{curr}番さんの箱がタワーに積まれました。",
+                variables={"いまの担当": f"{curr}番さん", "タワーの高さ": f"{len(stack)}段"},
                 direction="down",
             )
 
@@ -131,44 +143,45 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
             push(
                 line=2,
                 phase="check",
-                title=f"終了条件をチェック: {curr} <= 1 ?",
+                title=f"ストップの合図かな？（いま {curr}番さん）",
                 explanation=(
-                    f"{curr} <= 1 は True！ここが折り返し地点（ベースケース）です。もう自分自身は呼び出しません。"
+                    f"{curr}番さんは一番小さいので、もう誰にもお願いしなくてOK！ここが折り返し地点です。"
                     if is_base
-                    else f"{curr} <= 1 は False。まだ答えがわからないので、1つ小さい factorial({curr - 1}) の力を借ります。"
+                    else f"{curr}番さんはまだ大きいので、1つ小さい「{curr - 1}番さん」に力を借ります！"
                 ),
-                variables={"現在のn": curr, "スタック深さ": len(stack)},
+                variables={"いまの担当": f"{curr}番さん", "タワーの高さ": f"{len(stack)}段"},
                 direction="base" if is_base else "down",
                 expression=f"{curr} <= 1",
+                friendly_expr=f"いちばん小さい「1番さん」に着いた？",
                 expression_result=is_base,
             )
 
             if is_base:
                 frame["status"] = "base"
                 frame["return_value"] = 1
-                output.append(f"折り返し！ factorial({curr}) → 1 を返す")
+                output.append(f"折り返し！1番さん「ぼくの答えは 1 だよ！」")
                 push(
                     line=3,
                     phase="base_case",
-                    title="ベースケース到達！ 1 を返して折り返す",
-                    explanation="1! = 1 は計算しなくても確定なので、呼び出し元の箱へ 1 を返します。ここから復路（戻りフェーズ）です！",
-                    variables={"現在のn": curr, "返り値": 1, "スタック深さ": len(stack)},
+                    title="🏁 折り返し！1番さんが「答えは 1 だよ！」と返す",
+                    explanation="1の階乗はそのまま「1」！下の段で待っているお兄さんへ「1」を渡します。ここから帰り道（答え合わせ）です！",
+                    variables={"いまの担当": f"{curr}番さん", "渡す答え": 1},
                     direction="up",
                 )
                 stack.pop()
                 return 1
 
             frame["status"] = "waiting"
-            frame["waiting_expr"] = f"{curr} × factorial({curr - 1}) の返事待ち..."
+            frame["waiting_expr"] = f"「{curr} × ({curr - 1}番さんの答え)」を計算するため返事待ち…"
             push(
                 line=4,
                 phase="push",
-                title=f"factorial({curr - 1}) を呼び出して一時停止",
+                title=f"📣 {curr}番さん「{curr - 1}番さん、答えを教えて！」",
                 explanation=(
-                    f"factorial({curr}) は『{curr} × (factorial({curr - 1})の結果)』を計算したいので、"
-                    f"一旦ここで待機状態になり、上に factorial({curr - 1}) を積み上げます。"
+                    f"{curr}番さんは自分の数字「{curr}」を覚えながら一時停止して、"
+                    f"上に {curr - 1}番さんを呼び出します。"
                 ),
-                variables={"現在のn": curr, "呼び出し先": f"factorial({curr - 1})", "スタック深さ": len(stack)},
+                variables={"いまの担当": f"{curr}番さん", "お願いした相手": f"{curr - 1}番さん"},
                 direction="down",
             )
 
@@ -176,47 +189,46 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
 
             frame["status"] = "returning"
             result = curr * sub
-            frame["waiting_expr"] = f"{curr} × {sub} = {result}"
+            frame["waiting_expr"] = f"返事が来た！ {curr} × {sub} = {result}"
             frame["return_value"] = result
-            output.append(f"戻り計算: factorial({curr}) = {curr} × {sub} = {result}")
+            output.append(f"戻り計算: {curr}番さん「{curr} × {sub} = {result} だよ！」")
             push(
                 line=5,
                 phase="return",
-                title=f"答えが戻ってきた！ {curr} × {sub} = {result}",
+                title=f"✨ 答えが戻ってきた！ {curr} × {sub} = {result}",
                 explanation=(
-                    f"待っていた factorial({curr - 1}) から {sub} が返ってきました！"
-                    f"自分の箱に覚えていた n={curr} と掛けて {result} を計算し、さらに下の箱へ返します。"
+                    f"{curr - 1}番さんから「{sub}」が返ってきました！"
+                    f"{curr}番さんは自分の「{curr}」を掛けて「{result}」を作り、さらに下の段へバトンを戻します！"
                 ),
-                variables={"現在のn": curr, "sub": sub, "返り値": result, "スタック深さ": len(stack)},
+                variables={"いまの担当": f"{curr}番さん", "もらった答え": sub, "計算した答え": result},
                 direction="up",
             )
             stack.pop()
             return result
 
         final = run_correct(n)
-        output.append(f"最終結果: {n}! = {final}")
+        output.append(f"🎉 完成！ {n}! = {final}")
         push(
             line=5,
             phase="done",
-            title=f"完了！ {n}! = {final}",
-            explanation=f"すべての箱が片付き、最終結果 {final} が得られました。最大スタック深さは {max_depth} 段でした。",
-            variables={"n": n, "最終結果": final, "最大深さ": max_depth},
+            title=f"🎉 リレー完了！ {n}! の答えは「{final}」",
+            explanation=f"全員のバトンが戻ってタワーがきれいに片付き、答え「{final}」が出ました！これが「再帰」の不思議な動きです。",
+            variables={"最初の数": n, "最終の答え": final, "最高タワー": f"{max_depth}段"},
             direction="done",
             final_result=final,
         )
         stats = {"final_result": final, "max_depth": max_depth, "overflow": False}
     else:
-        # Buggy mode: no base case -> simulate until depth 7 and crash!
         limit_depth = 7
         curr = n
         for step_d in range(limit_depth):
             frame_counter += 1
             frame = {
                 "id": frame_counter,
-                "func": f"factorial_buggy({curr})",
+                "func": f"{curr}番さん（factorial({curr})）",
                 "n": curr,
                 "status": "error" if step_d == limit_depth - 1 else "waiting",
-                "waiting_expr": f"{curr} × factorial_buggy({curr - 1}) 待ち..." if step_d < limit_depth - 1 else "メモリ限界！",
+                "waiting_expr": f"{curr - 1}番さんの返事待ち…" if step_d < limit_depth - 1 else "もう積めない！！",
                 "return_value": None,
             }
             stack.append(frame)
@@ -227,29 +239,29 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
                     line=3,
                     phase="bug" if is_negative else "push",
                     title=(
-                        f"危険！n = {curr} でも止まらない！"
+                        f"😱 ヤバい！{curr}番さんになっても止まらない！"
                         if is_negative
-                        else f"factorial_buggy({curr}) → ({curr - 1}) を呼び出し"
+                        else f"📣 {curr}番さん → {curr - 1}番さんへお願い"
                     ),
                     explanation=(
-                        f"終了条件がないため、n が 1 を通り過ぎて {curr} になっても呼び出しが止まりません！スタックが際限なく積まれていきます。"
+                        f"ストップの合図を書き忘れたせいで、1を通り過ぎて「{curr}」になっても永遠に次の人を呼び続けています！"
                         if is_negative
-                        else f"終了条件のチェックが存在しないため、そのまま factorial_buggy({curr - 1}) を呼び出します。"
+                        else f"ストップの合図がないので、そのまま1つ小さい {curr - 1}番さんを呼び出します。"
                     ),
-                    variables={"現在のn": curr, "スタック深さ": len(stack)},
+                    variables={"いまの担当": f"{curr}番さん", "タワーの高さ": f"{len(stack)}段"},
                     direction="error" if is_negative else "down",
                 )
             else:
-                output.append("💥 RecursionError: maximum recursion depth exceeded!")
+                output.append("💥 パンク！タワーが天井を突き破りました（RecursionError）")
                 push(
                     line=3,
                     phase="bug",
-                    title="💥 RecursionError（スタックオーバーフロー）！",
+                    title="💥 メモリがパンクして強制終了！（スタックオーバーフロー）",
                     explanation=(
-                        "終了条件（ベースケース）がないため関数呼び出しが無限に積み上がり、メモリの上限に達してクラッシュしました！"
-                        "再帰関数には必ず『ここで止まる』という条件が必要です。"
+                        "終わる条件がないと、お願いタワーが無限に積み上がってパソコンの記憶がパンクします！"
+                        "だから再帰には「ここで止める！」という合図が絶対に必要なんです。"
                     ),
-                    variables={"現在のn": curr, "スタック深さ": f"{len(stack)} (限界突破!)"},
+                    variables={"いまの担当": f"{curr}番さん", "タワーの高さ": "限界突破💥"},
                     direction="error",
                 )
             curr -= 1

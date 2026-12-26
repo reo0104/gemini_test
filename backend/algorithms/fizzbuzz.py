@@ -29,28 +29,39 @@ BUGGY_CODE = [
 
 META = AlgorithmMeta(
     id="fizzbuzz",
+    emoji="🚧",
     title="FizzBuzz",
-    subtitle="if / elif の順番が生む落とし穴",
-    difficulty="初級",
-    category="条件分岐とループ",
+    friendly_title="関所チェックの順番ゲーム",
+    subtitle="ルールを並べる順番が違うだけで、結果が変わっちゃうふしぎ",
+    difficulty="かんたん",
+    category="ルールの順番",
     summary=(
-        "1からnまでの数字を順に調べ、3の倍数ならFizz、5の倍数ならBuzz、"
-        "両方の倍数（15の倍数）ならFizzBuzzと出力する定番問題です。"
+        "1から順番に数字をチェックして、3の倍数なら「Fizz」、5の倍数なら「Buzz」、"
+        "両方の倍数（15の倍数）なら特別な「FizzBuzz」と呼ぶ、世界中で有名な思考パズルです。"
     ),
-    pitfall_title="なぜ「15の倍数」を一番最初に書く必要があるの？",
+    analogy_title="たとえるなら…「VIP専用レーンのある関所チェック」",
+    analogy_text=(
+        "コンピュータは上から順番にチェックして、最初に当てはまったところで「はい決定！」と終わってしまいます。"
+        "だから一番めずらしい『特別ゲスト（15の倍数）』を最初にチェックしないと、手前の『普通のレーン（3の倍数）』に吸い込まれてしまうんです。"
+    ),
+    real_world_uses=[
+        "お店の割引計算（VIP割引 → クーポン割引 → 通常価格の順番）",
+        "ゲームのダメージ判定やレアアイテム抽選のルール",
+        "メールの自動振り分けフィルター",
+    ],
+    pitfall_title="なぜ「3と5の両方」をいちばん上に置かないといけないの？",
     pitfall_description=(
-        "if / elif は上から順番にチェックされ、最初に True になったブロックだけを実行して残りを飛ばします。"
-        "もし『3の倍数』を先に書くと、15は3でも割り切れるため 'Fizz' で処理が終わってしまい、"
-        "後ろにある『15の倍数』の判定に二度と到達しません。"
+        "もし『3でわり切れる？』を一番上に置くと、15番さんが来たときに「おっ、15は3でわり切れるね！はいFizz！」とそこで終了してしまい、"
+        "後ろにあるはずの『両方（15）の関所』まで一生たどり着けません。"
     ),
     key_takeaways=[
-        "if / elif は『狭い（厳しい）条件』を上に、『広い条件』を下に書くのが鉄則",
-        "剰余演算子 `%` は『割り算の余り』を返す。余りが 0 なら割り切れる（倍数）",
-        "15の倍数 = 3と5の公倍数。`i % 3 == 0 and i % 5 == 0` と書いても同じ",
+        "コンピュータは『上から順番』に見て、最初に当たったルールだけを使う",
+        "めずらしい条件（特別なルール）ほど上に置くのがコツ！",
+        "「わざと失敗してみる実験」に切り替えると、15番さんが手前で捕まる瞬間が見られます",
     ],
     code=CORRECT_CODE,
     buggy_code=BUGGY_CODE,
-    buggy_label="よくあるミス：3の倍数を先に書いてしまった版",
+    buggy_label="失敗実験：『3でわり切れる？』を先に置いてしまったパターン",
     default_params={"n": 15},
 )
 
@@ -77,16 +88,16 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
     def base_gates() -> list[dict[str, Any]]:
         if not buggy_mode:
             return [
-                {"id": "g15", "label": "15の倍数？", "condition": "i % 15 == 0", "status": "idle"},
-                {"id": "g3", "label": "3の倍数？", "condition": "i % 3 == 0", "status": "idle"},
-                {"id": "g5", "label": "5の倍数？", "condition": "i % 5 == 0", "status": "idle"},
-                {"id": "else", "label": "どれでもない", "condition": "else", "status": "idle"},
+                {"id": "g15", "label": "3と5の両方でわり切れる？（15の倍数）", "condition": "i % 15 == 0", "status": "idle"},
+                {"id": "g3", "label": "3でわり切れる？", "condition": "i % 3 == 0", "status": "idle"},
+                {"id": "g5", "label": "5でわり切れる？", "condition": "i % 5 == 0", "status": "idle"},
+                {"id": "else", "label": "どれにも当てはまらない", "condition": "else", "status": "idle"},
             ]
         return [
-            {"id": "g3", "label": "3の倍数？", "condition": "i % 3 == 0", "status": "idle"},
-            {"id": "g5", "label": "5の倍数？", "condition": "i % 5 == 0", "status": "idle"},
-            {"id": "g15", "label": "15の倍数？", "condition": "i % 15 == 0", "status": "idle"},
-            {"id": "else", "label": "どれでもない", "condition": "else", "status": "idle"},
+            {"id": "g3", "label": "3でわり切れる？", "condition": "i % 3 == 0", "status": "idle"},
+            {"id": "g5", "label": "5でわり切れる？", "condition": "i % 5 == 0", "status": "idle"},
+            {"id": "g15", "label": "3と5の両方でわり切れる？（15の倍数）", "condition": "i % 15 == 0", "status": "idle"},
+            {"id": "else", "label": "どれにも当てはまらない", "condition": "else", "status": "idle"},
         ]
 
     def push(
@@ -98,6 +109,7 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
         gates: list[dict[str, Any]],
         current_n: int | None,
         expression: str | None = None,
+        friendly_expr: str | None = None,
         expression_result: bool | None = None,
     ) -> None:
         nonlocal prev_vars
@@ -111,6 +123,7 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
                 title=title,
                 explanation=explanation,
                 expression=expression,
+                friendly_expr=friendly_expr,
                 expression_result=expression_result,
                 variables=dict(variables),
                 changed_vars=changed,
@@ -131,42 +144,43 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
     push(
         line=1,
         phase="init",
-        title="FizzBuzz を開始",
-        explanation=f"n = {n} で関数を開始します。1 から {n} まで1つずつ数字を取り出して、上から順番に条件ゲートを通していきます。",
-        variables={"n": n},
+        title="関所チェックをスタート！",
+        explanation=f"1番さんから {n}番さんまで、ひとりずつ順番に4つの関所を通していきます。どの関所で止まるか見てみましょう！",
+        variables={"ゴール(n)": n},
         gates=base_gates(),
         current_n=None,
     )
 
     for i in range(1, n + 1):
-        vars_now = {"n": n, "i": i, "i % 3": i % 3, "i % 5": i % 5, "i % 15": i % 15}
+        vars_now = {"ゴール(n)": n, "いまの数(i)": i, "3で割った余り": i % 3, "5で割った余り": i % 5}
         gates = base_gates()
         push(
             line=2,
             phase="loop",
-            title=f"i = {i} をチェック開始",
-            explanation=f"ループ変数 i が {i} になりました。余りを計算すると 3で割った余りは {i % 3}、5で割った余りは {i % 5} です。",
+            title=f"{i}番さんがやってきた！",
+            explanation=f"つぎは数字の「{i}」をチェックします。上から順番に関所を見ていきますよ。",
             variables=vars_now,
             gates=gates,
             current_n=i,
         )
 
         if not buggy_mode:
-            # 1st gate: 15
             cond15 = i % 15 == 0
             gates[0]["status"] = "passed" if cond15 else "failed"
             push(
                 line=3,
                 phase="check",
-                title="ゲート1: 15の倍数か確認",
+                title="関所1：3と5の両方（15）でわり切れる？",
                 explanation=(
-                    f"{i} ÷ 15 の余りは {i % 15} です。"
-                    + ("余りが 0 なので True！3と5の両方の倍数です。" if cond15 else "0 ではないので False。次の elif へ進みます。")
+                    f"おおっ！{i} は15でぴったりわり切れます（余り0）！めずらしい特別ゲストです！"
+                    if cond15
+                    else f"{i} を15で割ると余りは {i % 15}。わり切れないので、つぎの関所へ進みます。"
                 ),
                 variables=vars_now,
                 gates=gates,
                 current_n=i,
                 expression=f"{i} % 15 == 0",
+                friendly_expr=f"{i} は 15 でわり切れる？",
                 expression_result=cond15,
             )
             if cond15:
@@ -178,29 +192,30 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
                 push(
                     line=4,
                     phase="match",
-                    title="FizzBuzz を出力！",
-                    explanation=f"最初の条件に一致したため 'FizzBuzz' を出力します。後ろの elif / else はすべてスキップされます。",
+                    title="🎉「FizzBuzz」に決定！",
+                    explanation=f"{i}番さんは特別関所で「FizzBuzz」に決まりました！決まった瞬間、残りの関所はぜんぶ素通りして次の数字へ進みます。",
                     variables=vars_now,
                     gates=gates,
                     current_n=i,
                 )
                 continue
 
-            # 2nd gate: 3
             cond3 = i % 3 == 0
             gates[1]["status"] = "passed" if cond3 else "failed"
             push(
                 line=5,
                 phase="check",
-                title="ゲート2: 3の倍数か確認",
+                title="関所2：3でわり切れる？",
                 explanation=(
-                    f"{i} ÷ 3 の余りは {i % 3} です。"
-                    + ("余りが 0 なので True！3の倍数です。" if cond3 else "0 ではないので False。次の elif へ進みます。")
+                    f"{i} は3でぴったりわり切れます（余り0）！ここで決まりです。"
+                    if cond3
+                    else f"{i} を3で割ると余りは {i % 3}。わり切れないので、つぎの関所へ進みます。"
                 ),
                 variables=vars_now,
                 gates=gates,
                 current_n=i,
                 expression=f"{i} % 3 == 0",
+                friendly_expr=f"{i} は 3 でわり切れる？",
                 expression_result=cond3,
             )
             if cond3:
@@ -211,29 +226,30 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
                 push(
                     line=6,
                     phase="match",
-                    title="Fizz を出力！",
-                    explanation="3の倍数の条件に一致したため 'Fizz' を出力します。残りの条件はスキップされます。",
+                    title="✨「Fizz」に決定！",
+                    explanation="3の関所で「Fizz」に決まりました！残りの関所は見ずに、つぎの数字へ進みます。",
                     variables=vars_now,
                     gates=gates,
                     current_n=i,
                 )
                 continue
 
-            # 3rd gate: 5
             cond5 = i % 5 == 0
             gates[2]["status"] = "passed" if cond5 else "failed"
             push(
                 line=7,
                 phase="check",
-                title="ゲート3: 5の倍数か確認",
+                title="関所3：5でわり切れる？",
                 explanation=(
-                    f"{i} ÷ 5 の余りは {i % 5} です。"
-                    + ("余りが 0 なので True！5の倍数です。" if cond5 else "0 ではないので False。最後の else へ進みます。")
+                    f"{i} は5でぴったりわり切れます（余り0）！ここで決まりです。"
+                    if cond5
+                    else f"{i} を5で割ると余りは {i % 5}。どの特別な倍数でもありませんでした。"
                 ),
                 variables=vars_now,
                 gates=gates,
                 current_n=i,
                 expression=f"{i} % 5 == 0",
+                friendly_expr=f"{i} は 5 でわり切れる？",
                 expression_result=cond5,
             )
             if cond5:
@@ -243,45 +259,44 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
                 push(
                     line=8,
                     phase="match",
-                    title="Buzz を出力！",
-                    explanation="5の倍数の条件に一致したため 'Buzz' を出力します。",
+                    title="🌟「Buzz」に決定！",
+                    explanation="5の関所で「Buzz」に決まりました！",
                     variables=vars_now,
                     gates=gates,
                     current_n=i,
                 )
                 continue
 
-            # else
             gates[3]["status"] = "passed"
             output.append(str(i))
             results.append({"num": i, "value": str(i), "kind": "number"})
             push(
                 line=10,
                 phase="match",
-                title=f"数字 {i} をそのまま出力",
-                explanation=f"どの倍数でもなかったため else が実行され、数字 {i} をそのまま出力します。",
+                title=f"そのまま「{i}」に決定",
+                explanation=f"どの特別な関所にも当てはまらなかったので、そのまま「{i}」と呼びます。",
                 variables=vars_now,
                 gates=gates,
                 current_n=i,
             )
         else:
-            # Buggy order: 3 -> 5 -> 15 -> else
             cond3 = i % 3 == 0
             is_bug_15 = i % 15 == 0
             gates[0]["status"] = "bug_caught" if is_bug_15 else ("passed" if cond3 else "failed")
             push(
                 line=3,
                 phase="bug" if is_bug_15 else "check",
-                title="罠が発生！15が「3の倍数」に捕まった" if is_bug_15 else "ゲート1: 3の倍数か確認",
+                title="😱 あっ！15番さんが手前の「3の関所」に捕まった！" if is_bug_15 else "関所1：3でわり切れる？",
                 explanation=(
-                    f"大注目！i = {i} は15の倍数ですが、3でも割り切れるため `if i % 3 == 0` が True になってしまいました！"
+                    f"ここが見どころ！{i} は本来「FizzBuzz」になるはずの特別ゲストなのに、3でもわり切れるせいで一番上の関所で「はい！」になってしまいました！"
                     if is_bug_15
-                    else f"{i} ÷ 3 の余りは {i % 3} です。" + ("True なので 'Fizz' を出力します。" if cond3 else "False なので次の elif へ進みます。")
+                    else f"{i} を3で割った余りは {i % 3}。" + ("わり切れるので「Fizz」にします。" if cond3 else "わり切れないので次へ。")
                 ),
                 variables=vars_now,
                 gates=gates,
                 current_n=i,
                 expression=f"{i} % 3 == 0",
+                friendly_expr=f"{i} は 3 でわり切れる？",
                 expression_result=cond3,
             )
             if cond3:
@@ -297,12 +312,12 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
                 push(
                     line=4,
                     phase="bug" if is_bug_15 else "match",
-                    title="バグ！FizzBuzz にならず Fizz を出力" if is_bug_15 else "Fizz を出力",
+                    title="💥 失敗！FizzBuzzにならずにFizzで終了" if is_bug_15 else "「Fizz」に決定",
                     explanation=(
-                        f"if ブロックが実行された時点で後ろの `elif i % 15 == 0` はスキップされます。"
-                        f"そのため {i} が 'FizzBuzz' ではなく誤って 'Fizz' になってしまいました！"
+                        f"最初に当てはまった時点で後ろの関所はぜんぶスキップされます。"
+                        f"3番目の『15の関所』まで届く前に、{i}番さんが間違って「Fizz」になってしまいました！"
                         if is_bug_15
-                        else "3の倍数なので 'Fizz' を出力して次の数字へ進みます。"
+                        else "3でわり切れるので「Fizz」にして次の数字へ進みます。"
                     ),
                     variables=vars_now,
                     gates=gates,
@@ -315,15 +330,17 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
             push(
                 line=5,
                 phase="check",
-                title="ゲート2: 5の倍数か確認",
+                title="関所2：5でわり切れる？",
                 explanation=(
-                    f"{i} ÷ 5 の余りは {i % 5} です。"
-                    + ("True なので 'Buzz' を出力します。" if cond5 else "False なので次の elif へ進みます。")
+                    f"{i} は5でわり切れます！ここで「Buzz」に決まります。"
+                    if cond5
+                    else f"{i} を5で割ると余りは {i % 5}。わり切れないので次へ進みます。"
                 ),
                 variables=vars_now,
                 gates=gates,
                 current_n=i,
                 expression=f"{i} % 5 == 0",
+                friendly_expr=f"{i} は 5 でわり切れる？",
                 expression_result=cond5,
             )
             if cond5:
@@ -334,25 +351,25 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
                 push(
                     line=6,
                     phase="match",
-                    title="Buzz を出力",
-                    explanation="5の倍数なので 'Buzz' を出力します。",
+                    title="「Buzz」に決定",
+                    explanation="5の関所で「Buzz」に決まりました！",
                     variables=vars_now,
                     gates=gates,
                     current_n=i,
                 )
                 continue
 
-            # Gate 3: 15 (unreachable as True!)
             gates[2]["status"] = "failed"
             push(
                 line=7,
                 phase="check",
-                title="ゲート3: 15の倍数か確認（永遠にFalse）",
-                explanation=f"{i} は3の倍数ではないので、15の倍数になることも絶対にありません（False）。この行は実質デッドコードです。",
+                title="関所3：15でわり切れる？（ここは誰も当たらない…）",
+                explanation=f"{i} はすでに「3でわり切れない」と分かっているので、15でわり切れることも絶対にありません。せっかく置いた関所なのに開店休業状態です。",
                 variables=vars_now,
                 gates=gates,
                 current_n=i,
                 expression=f"{i} % 15 == 0",
+                friendly_expr=f"{i} は 15 でわり切れる？",
                 expression_result=False,
             )
 
@@ -362,8 +379,8 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
             push(
                 line=10,
                 phase="match",
-                title=f"数字 {i} をそのまま出力",
-                explanation=f"どの条件にも当てはまらず、数字 {i} を出力します。",
+                title=f"そのまま「{i}」に決定",
+                explanation=f"どの関所にも当てはまらなかったので、そのまま「{i}」と呼びます。",
                 variables=vars_now,
                 gates=gates,
                 current_n=i,
@@ -371,14 +388,14 @@ def simulate(params: dict[str, Any], buggy_mode: bool = False) -> tuple[list[Tra
 
     push(
         line=2,
-        phase="done",
-        title="完了！" if bug_hits == 0 else f"完了（バグが {bug_hits} 件発生！）",
+        phase="done" if bug_hits == 0 else "bug",
+        title="🎉 ぜんぶ完了！" if bug_hits == 0 else f"🧪 実験完了：まちがいが {bug_hits} 件おきました！",
         explanation=(
-            f"1 から {n} までの FizzBuzz が正しく完了しました！"
+            f"1 から {n} まで、すべての数字が正しく分類できました！上の「失敗実験」ボタンも押して違いを見比べてみてください。"
             if bug_hits == 0
-            else f"処理が終わりましたが、15の倍数がすべて 'Fizz' になるバグが {bug_hits} 件発生しました。正しい版に切り替えて順番の違いを比べてみましょう。"
+            else f"ルールの順番を変えただけで、15の倍数がぜんぶ「Fizz」になってしまう現象が {bug_hits} 件おきました！「正しい動き」と比べると一目瞭然です。"
         ),
-        variables={"n": n, "出力数": len(output)},
+        variables={"ゴール(n)": n, "判定した数": len(output)},
         gates=base_gates(),
         current_n=None,
     )

@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowUpDown,
-  Brackets,
-  Bug,
   CheckCircle2,
-  GitBranch,
-  Layers,
+  Code2,
+  Compass,
+  FlaskConical,
   Lightbulb,
-  Search,
   Sparkles,
 } from 'lucide-react';
 import { fetchAlgorithms, simulateAlgorithm } from './api';
@@ -23,23 +20,16 @@ import { FizzBuzzVisualizer } from './components/visualizers/FizzBuzzVisualizer'
 import { RecursionVisualizer } from './components/visualizers/RecursionVisualizer';
 import type { AlgorithmId, AlgorithmMeta, SimulateResponse } from './types';
 
-const ALGO_ICONS: Record<AlgorithmId, typeof GitBranch> = {
-  fizzbuzz: GitBranch,
-  bubble_sort: ArrowUpDown,
-  binary_search: Search,
-  recursion_factorial: Layers,
-  bracket_stack: Brackets,
-};
-
 export default function App() {
   const [algorithms, setAlgorithms] = useState<AlgorithmMeta[]>([]);
   const [selectedId, setSelectedId] = useState<AlgorithmId>('fizzbuzz');
   const [buggyMode, setBuggyMode] = useState<boolean>(false);
+  const [showCodePanel, setShowCodePanel] = useState<boolean>(false);
   const [params, setParams] = useState<Record<string, unknown>>({});
   const [sim, setSim] = useState<SimulateResponse | null>(null);
   const [stepIdx, setStepIdx] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [speedMs, setSpeedMs] = useState<number>(900);
+  const [speedMs, setSpeedMs] = useState<number>(950);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,7 +66,7 @@ export default function App() {
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : 'Python APIサーバーに接続できません');
+        setError(err instanceof Error ? err.message : 'サーバーに接続できません');
         setLoading(false);
       });
     return () => {
@@ -140,7 +130,6 @@ export default function App() {
 
   const handleToggleBuggy = (nextBuggy: boolean) => {
     setBuggyMode(nextBuggy);
-    // Helpful default input when toggling buggy mode on specific algorithms
     let nextParams = { ...params };
     if (nextBuggy && selectedId === 'bracket_stack' && params.expression === '({[]})') {
       nextParams = { expression: '([)]' };
@@ -164,19 +153,23 @@ export default function App() {
     if (!currentStep) return null;
     switch (selectedId) {
       case 'fizzbuzz':
-        return <FizzBuzzVisualizer visual={currentStep.visual} />;
+        return <FizzBuzzVisualizer visual={currentStep.visual} showCode={showCodePanel} />;
       case 'bubble_sort':
-        return <BubbleSortVisualizer visual={currentStep.visual} />;
+        return <BubbleSortVisualizer visual={currentStep.visual} showCode={showCodePanel} />;
       case 'binary_search':
-        return <BinarySearchVisualizer visual={currentStep.visual} />;
+        return <BinarySearchVisualizer visual={currentStep.visual} showCode={showCodePanel} />;
       case 'recursion_factorial':
-        return <RecursionVisualizer visual={currentStep.visual} />;
+        return <RecursionVisualizer visual={currentStep.visual} showCode={showCodePanel} />;
       case 'bracket_stack':
         return <BracketStackVisualizer visual={currentStep.visual} />;
       default:
         return null;
     }
   };
+
+  const exprLabel = showCodePanel
+    ? currentStep?.expression
+    : currentStep?.friendly_expr ?? currentStep?.expression;
 
   return (
     <div className="app-shell">
@@ -188,21 +181,25 @@ export default function App() {
           <div>
             <h1>
               LogicLens
-              <span className="brand-badge">Python × React + TS</span>
+              <span className="brand-badge">みてわかる！プログラムの頭の中</span>
             </h1>
-            <p>プログラミング初心者が躓きやすいロジックを、1ステップずつ目で見て納得</p>
+            <p>
+              プログラミングを知らなくても大丈夫。コンピュータの面白い考え方を、動きで眺めてみよう！
+            </p>
           </div>
         </div>
 
-        <div className="header-pill">
-          <span className="status-dot" />
-          Python FastAPI トレースエンジン稼働中（← / → / Space キー操作対応）
-        </div>
+        <button
+          className={`code-toggle-btn ${showCodePanel ? 'is-open' : ''}`}
+          onClick={() => setShowCodePanel((prev) => !prev)}
+        >
+          <Code2 size={16} />
+          {showCodePanel ? 'Pythonコードを閉じる' : '実際のPythonコードものぞく'}
+        </button>
       </header>
 
-      <nav className="algo-tabs" aria-label="アルゴリズム選択">
+      <nav className="algo-tabs" aria-label="テーマ選択">
         {algorithms.map((algo) => {
-          const Icon = ALGO_ICONS[algo.id] ?? GitBranch;
           const isActive = algo.id === selectedId;
           return (
             <button
@@ -211,18 +208,18 @@ export default function App() {
               onClick={() => handleSelectAlgorithm(algo)}
             >
               <div className="algo-tab-top">
-                <span className="algo-tab-title">
-                  <Icon size={16} />
-                  {algo.title}
+                <span className="algo-emoji" aria-hidden="true">
+                  {algo.emoji}
                 </span>
                 <span
                   className={`diff-badge ${
-                    algo.difficulty === '初級' ? 'beginner' : 'intermediate'
+                    algo.difficulty === 'かんたん' ? 'beginner' : 'intermediate'
                   }`}
                 >
                   {algo.difficulty}
                 </span>
               </div>
+              <div className="algo-tab-title">{algo.friendly_title}</div>
               <div className="algo-tab-sub">{algo.subtitle}</div>
             </button>
           );
@@ -245,133 +242,164 @@ export default function App() {
           }}
         >
           <AlertTriangle size={20} />
-          {error}（Pythonバックエンドがポート8000で起動しているか確認してください）
+          {error}
         </div>
       )}
 
       {currentMeta && (
-        <main className="workspace-grid">
-          {/* Left Column: Visual Stage + Narration + Controls + Pitfall */}
-          <div className="col-stack">
-            <section className="card">
-              <div className="card-header">
-                <div>
-                  <div className="card-header-title">
-                    {currentMeta.title}
-                    <span className="step-pill">{currentMeta.category}</span>
-                  </div>
-                  <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
-                    {currentMeta.summary}
-                  </div>
-                </div>
-
-                {currentMeta.buggy_code && (
-                  <div className="mode-toggle" role="group" aria-label="コードモード切替">
-                    <button
-                      className={`mode-btn ${!buggyMode ? 'active-ok' : ''}`}
-                      onClick={() => handleToggleBuggy(false)}
-                    >
-                      <CheckCircle2 size={14} />
-                      正しいコード
-                    </button>
-                    <button
-                      className={`mode-btn ${buggyMode ? 'active-bug' : ''}`}
-                      onClick={() => handleToggleBuggy(true)}
-                    >
-                      <Bug size={14} />
-                      よくあるミス体験
-                    </button>
-                  </div>
-                )}
+        <>
+          {/* Story & Analogy Hero Banner */}
+          <section className="story-banner">
+            <div className="story-main">
+              <div className="story-eyebrow">
+                <span>{currentMeta.emoji}</span>
+                <span>{currentMeta.analogy_title}</span>
               </div>
-
-              {buggyMode && currentMeta.buggy_label && (
-                <div
-                  style={{
-                    background: '#fff1f2',
-                    borderBottom: '1px solid #fecdd3',
-                    padding: '8px 18px',
-                    fontSize: '0.8rem',
-                    fontWeight: 700,
-                    color: '#be123c',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                  }}
-                >
-                  <Bug size={15} />
-                  {currentMeta.buggy_label} — 実行して「なぜ失敗するのか」を観察してみよう！
-                </div>
-              )}
-
-              <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                {loading && !currentStep ? (
-                  <div style={{ padding: 48, textAlign: 'center', color: '#64748b' }}>
-                    Pythonトレースを生成中...
-                  </div>
-                ) : (
-                  <>
-                    {currentStep && (
-                      <div className={`narration-box phase-${currentStep.phase}`}>
-                        <div className="narration-top">
-                          <div className="narration-title">
-                            <span className="step-pill mono">Step {stepIdx + 1}</span>
-                            {currentStep.title}
-                          </div>
-                          {currentStep.expression && (
-                            <span
-                              className={`expr-badge mono ${
-                                currentStep.expression_result ? 'is-true' : 'is-false'
-                              }`}
-                            >
-                              {currentStep.expression} →{' '}
-                              {currentStep.expression_result ? 'True' : 'False'}
-                            </span>
-                          )}
-                        </div>
-                        <p className="narration-desc">{currentStep.explanation}</p>
-                      </div>
-                    )}
-
-                    {renderVisualizer()}
-                  </>
-                )}
+              <p className="story-text">{currentMeta.analogy_text}</p>
+            </div>
+            <div className="story-uses">
+              <div className="story-uses-title">
+                <Compass size={14} />
+                じつは普段こんなところで使われてる！
               </div>
-
-              {sim && (
-                <PlaybackControls
-                  currentIndex={stepIdx}
-                  totalSteps={sim.total_steps}
-                  isPlaying={isPlaying}
-                  speedMs={speedMs}
-                  onSeek={(idx) => {
-                    setIsPlaying(false);
-                    setStepIdx(idx);
-                  }}
-                  onTogglePlay={handleTogglePlay}
-                  onSpeedChange={setSpeedMs}
-                />
-              )}
-            </section>
-
-            <section className="pitfall-card">
-              <h2 className="pitfall-title">
-                <Lightbulb size={18} color="#ea580c" />
-                つまずきポイント：{currentMeta.pitfall_title}
-              </h2>
-              <p className="pitfall-text">{currentMeta.pitfall_description}</p>
-              <ul className="takeaway-list">
-                {currentMeta.key_takeaways.map((tip, idx) => (
-                  <li key={idx}>{tip}</li>
+              <div className="use-chips">
+                {currentMeta.real_world_uses.map((use, idx) => (
+                  <span key={idx} className="use-chip">
+                    {use}
+                  </span>
                 ))}
-              </ul>
-            </section>
-          </div>
+              </div>
+            </div>
+          </section>
 
-          {/* Right Column: Code Viewer + Variable Watch + Input Panel */}
-          <div className="col-stack">
-            {sim && currentStep && (
-              <>
+          <main className={`workspace-grid ${showCodePanel ? 'with-code' : 'story-only'}`}>
+            {/* Main Visual Stage Column */}
+            <div className="col-stack">
+              <section className="card">
+                <div className="card-header">
+                  <div>
+                    <div className="card-header-title">
+                      <span>{currentMeta.emoji}</span>
+                      {currentMeta.friendly_title}
+                      <span className="step-pill">
+                        {currentMeta.title}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 2 }}>
+                      {currentMeta.summary}
+                    </div>
+                  </div>
+
+                  {currentMeta.buggy_code && (
+                    <div className="mode-toggle" role="group" aria-label="実験モード切替">
+                      <button
+                        className={`mode-btn ${!buggyMode ? 'active-ok' : ''}`}
+                        onClick={() => handleToggleBuggy(false)}
+                      >
+                        <CheckCircle2 size={14} />
+                        正しいうごき
+                      </button>
+                      <button
+                        className={`mode-btn ${buggyMode ? 'active-bug' : ''}`}
+                        onClick={() => handleToggleBuggy(true)}
+                      >
+                        <FlaskConical size={14} />
+                        わざと失敗してみる実験
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {buggyMode && currentMeta.buggy_label && (
+                  <div className="bug-banner">
+                    <FlaskConical size={16} />
+                    <span>
+                      {currentMeta.buggy_label} — 再生して「どう変になるのか」を観察してみよう！
+                    </span>
+                  </div>
+                )}
+
+                <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {loading && !currentStep ? (
+                    <div style={{ padding: 48, textAlign: 'center', color: '#64748b' }}>
+                      うごきを準備中...
+                    </div>
+                  ) : (
+                    <>
+                      {currentStep && (
+                        <div className={`narration-box phase-${currentStep.phase}`}>
+                          <div className="narration-top">
+                            <div className="narration-title">
+                              <span className="step-pill">コマ {stepIdx + 1}</span>
+                              {currentStep.title}
+                            </div>
+                            {exprLabel && currentStep.expression_result !== null && (
+                              <span
+                                className={`expr-badge ${showCodePanel ? 'mono' : ''} ${
+                                  currentStep.expression_result ? 'is-true' : 'is-false'
+                                }`}
+                              >
+                                {exprLabel} →{' '}
+                                {showCodePanel
+                                  ? currentStep.expression_result
+                                    ? 'True（はい）'
+                                    : 'False（いいえ）'
+                                  : currentStep.expression_result
+                                    ? '⭕ はい！'
+                                    : '❌ ちがう'}
+                              </span>
+                            )}
+                          </div>
+                          <p className="narration-desc">{currentStep.explanation}</p>
+                        </div>
+                      )}
+
+                      {renderVisualizer()}
+                    </>
+                  )}
+                </div>
+
+                {sim && (
+                  <PlaybackControls
+                    currentIndex={stepIdx}
+                    totalSteps={sim.total_steps}
+                    isPlaying={isPlaying}
+                    speedMs={speedMs}
+                    onSeek={(idx) => {
+                      setIsPlaying(false);
+                      setStepIdx(idx);
+                    }}
+                    onTogglePlay={handleTogglePlay}
+                    onSpeedChange={setSpeedMs}
+                  />
+                )}
+              </section>
+
+              <div className="bottom-info-grid">
+                <section className="pitfall-card">
+                  <h2 className="pitfall-title">
+                    <Lightbulb size={18} color="#ea580c" />
+                    なるほどポイント：{currentMeta.pitfall_title}
+                  </h2>
+                  <p className="pitfall-text">{currentMeta.pitfall_description}</p>
+                  <ul className="takeaway-list">
+                    {currentMeta.key_takeaways.map((tip, idx) => (
+                      <li key={idx}>{tip}</li>
+                    ))}
+                  </ul>
+                </section>
+
+                <InputPanel
+                  algorithmId={selectedId}
+                  params={params}
+                  onApply={(nextParams) => runSimulation(selectedId, nextParams, buggyMode)}
+                />
+              </div>
+            </div>
+
+            {/* Optional Engineer / Code Peek Column */}
+            {showCodePanel && sim && currentStep && (
+              <aside className="col-stack code-drawer">
                 <CodeViewer
                   code={sim.code}
                   activeLine={currentStep.line}
@@ -383,16 +411,10 @@ export default function App() {
                   changedVars={currentStep.changed_vars}
                   output={currentStep.output}
                 />
-              </>
+              </aside>
             )}
-
-            <InputPanel
-              algorithmId={selectedId}
-              params={params}
-              onApply={(nextParams) => runSimulation(selectedId, nextParams, buggyMode)}
-            />
-          </div>
-        </main>
+          </main>
+        </>
       )}
     </div>
   );

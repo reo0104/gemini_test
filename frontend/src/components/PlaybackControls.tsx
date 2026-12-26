@@ -18,10 +18,10 @@ interface PlaybackControlsProps {
 }
 
 const SPEED_OPTIONS = [
-  { label: '0.5x', ms: 1600 },
-  { label: '1x', ms: 900 },
-  { label: '2x', ms: 450 },
-  { label: '4x', ms: 200 },
+  { label: 'ゆっくり', ms: 1600 },
+  { label: 'ふつう', ms: 950 },
+  { label: 'はやい', ms: 480 },
+  { label: '超はやい', ms: 200 },
 ];
 
 export function PlaybackControls({
@@ -51,7 +51,7 @@ export function PlaybackControls({
             className="icon-btn"
             onClick={() => onSeek(Math.max(0, currentIndex - 1))}
             disabled={currentIndex <= 0}
-            title="1ステップ戻る (←キー)"
+            title="1コマ戻る (←キー)"
           >
             <ChevronLeft size={18} />
           </button>
@@ -60,13 +60,17 @@ export function PlaybackControls({
             onClick={onTogglePlay}
           >
             {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-            {isPlaying ? '一時停止' : currentIndex >= maxIndex ? 'もう一度再生' : '自動再生'}
+            {isPlaying
+              ? '一時停止'
+              : currentIndex >= maxIndex
+                ? 'もういちど見る'
+                : 'うごきを見てみる'}
           </button>
           <button
             className="icon-btn"
             onClick={() => onSeek(Math.min(maxIndex, currentIndex + 1))}
             disabled={currentIndex >= maxIndex}
-            title="1ステップ進む (→キー)"
+            title="1コマ進む (→キー)"
           >
             <ChevronRight size={18} />
           </button>
@@ -74,14 +78,14 @@ export function PlaybackControls({
             className="icon-btn"
             onClick={() => onSeek(maxIndex)}
             disabled={currentIndex >= maxIndex}
-            title="最後まで進む"
+            title="最後まで見る"
           >
             <SkipForward size={16} />
           </button>
         </div>
 
         <div className="speed-control">
-          <span>速度</span>
+          <span>スピード</span>
           <div className="speed-pills">
             {SPEED_OPTIONS.map((opt) => (
               <button
@@ -104,10 +108,10 @@ export function PlaybackControls({
           value={currentIndex}
           onChange={(e) => onSeek(Number(e.target.value))}
           className="timeline-slider"
-          aria-label="ステップシークバー"
+          aria-label="コマ送りスライダー"
         />
         <span className="timeline-counter mono">
-          {currentIndex + 1} / {Math.max(1, totalSteps)}
+          {currentIndex + 1} / {Math.max(1, totalSteps)} コマ
         </span>
       </div>
     </div>
